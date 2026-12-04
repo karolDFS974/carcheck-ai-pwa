@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="CarCheck AI — analizuj, porównuj i kalkuluj koszty zakupu samochodów.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CarCheck AI">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>CarCheck AI</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">CC</div><div><strong>CarCheck <span>AI</span></strong><small>INTELIGENTNA ANALIZA AUT</small></div></div>
+      <button class="icon-btn" id="installHelp" aria-label="Instalacja" title="Jak zainstalować">＋</button>
+    </header>
+    <main>
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="eyebrow">TWÓJ ASYSTENT ZAKUPOWY</div>
+          <h1>Kupuj samochody<br><em>z większą pewnością.</em></h1>
+          <p>Analizuj oferty, porównuj auta i sprawdzaj całkowity koszt zakupu.</p>
+          <button class="primary" data-go="analysis">+ Przeanalizuj samochód</button>
+          <div class="hero-stats"><div><b id="savedCount">0</b><span>ZAPISANE OFERTY</span></div><div><b>5</b><span>NARZĘDZI</span></div><div><b>0 zł</b><span>ZA APLIKACJĘ</span></div></div>
+        </div>
+        <div class="section-head"><div><small>WORKSPACE</small><h2>Twoje narzędzia</h2></div></div>
+        <div class="tool-grid">
+          <button class="tool-card" data-go="analysis"><span class="tool-icon">⌕</span><b>Analiza auta</b><small>Ocena oferty i kosztów</small></button>
+          <button class="tool-card" data-go="compare"><span class="tool-icon">⇄</span><b>Porównywarka</b><small>Zestaw zapisane oferty</small></button>
+          <button class="tool-card" data-go="vin"><span class="tool-icon">▦</span><b>Sprawdź VIN</b><small>Podstawowa walidacja</small></button>
+          <button class="tool-card" data-go="import"><span class="tool-icon">↗</span><b>Kalkulator importu</b><small>Policz koszt sprowadzenia</small></button>
+        </div>
+        <div class="notice"><b>Wskazówka:</b> wklej dane ogłoszenia ręcznie. Aplikacja nie pobiera automatycznie ofert z OTOMOTO, OLX ani innych portali.</div>
+        <div class="section-head"><div><small>GARAGE</small><h2>Ostatnio zapisane</h2></div><button class="text-btn" data-go="compare">Zobacz wszystkie</button></div>
+        <div id="recentList" class="empty">Nie masz jeszcze zapisanych ofert.</div>
+      </section>
+
+      <section class="view" id="view-analysis">
+        <div class="page-title"><small>ANALIZA OFERTY</small><h1>Sprawdź samochód</h1><p>Wprowadź dane z ogłoszenia, aby otrzymać wstępną ocenę.</p></div>
+        <form id="carForm" class="panel">
+          <label>Marka i model<input id="model" placeholder="np. BMW 320d" required></label>
+          <div class="two"><label>Rok produkcji<input id="year" type="number" min="1950" max="2027" placeholder="2018" required></label><label>Przebieg (km)<input id="mileage" type="number" min="0" placeholder="145000" required></label></div>
+          <div class="two"><label>Cena (zł)<input id="price" type="number" min="0" placeholder="65000" required></label><label>Moc (KM)<input id="power" type="number" min="0" placeholder="190"></label></div>
+          <label>Link do ogłoszenia (opcjonalnie)<input id="url" type="url" placeholder="https://..."></label>
+          <label>Opis / uwagi<textarea id="notes" rows="3" placeholder="Wyposażenie, uszkodzenia, historia, co podaje sprzedający..."></textarea></label>
+          <button class="primary full" type="submit">Przeanalizuj ofertę</button>
+        </form>
+        <div id="analysisResult"></div>
+        <div class="notice">Ocena jest orientacyjną heurystyką na podstawie wpisanych danych. Nie jest wyceną rynkową, diagnozą mechaniczną ani potwierdzeniem historii pojazdu.</div>
+      </section>
+
+      <section class="view" id="view-compare">
+        <div class="page-title"><small>TWOJA BAZA</small><h1>Porównaj samochody</h1><p>Zapisane oferty są przechowywane lokalnie na tym urządzeniu.</p></div>
+        <div id="compareList"></div>
+      </section>
+
+      <section class="view" id="view-vin">
+        <div class="page-title"><small>IDENTYFIKACJA POJAZDU</small><h1>Sprawdź VIN</h1><p>Zweryfikuj format numeru i odczytaj podstawowe wskazówki.</p></div>
+        <div class="panel">
+          <label>Numer VIN (17 znaków)<input id="vinInput" maxlength="17" autocapitalize="characters" placeholder="Wpisz numer VIN"></label>
+          <button class="primary full" id="checkVin">Sprawdź numer</button>
+          <div id="vinResult"></div>
+        </div>
+        <div class="notice">To nie jest pełny dekoder VIN. Nie pobieramy danych producenta, wyposażenia, szkód ani historii serwisowej. Do tego potrzebna jest baza lub licencjonowany dostawca danych.</div>
+      </section>
+
+      <section class="view" id="view-import">
+        <div class="page-title"><small>IMPORT DO POLSKI</small><h1>Kalkulator importu</h1><p>Oblicz szacunkowy koszt sprowadzenia samochodu.</p></div>
+        <div class="panel">
+          <label>Kraj pochodzenia<select id="country"><option value="DE">Niemcy</option><option value="FR">Francja</option><option value="CH">Szwajcaria</option></select></label>
+          <label>Cena zakupu (zł)<input id="buyPrice" type="number" value="40000" min="0"></label>
+          <div class="two"><label>Transport (zł)<input id="transport" type="number" value="1800" min="0"></label><label>Opłaty aukcyjne (zł)<input id="fees" type="number" value="800" min="0"></label></div>
+          <div class="two"><label>Akcyza (zł)<input id="excise" type="number" value="0" min="0"></label><label>Tłumaczenia / badanie (zł)<input id="paperwork" type="number" value="500" min="0"></label></div>
+          <label>Naprawy / rezerwa (zł)<input id="repairs" type="number" value="2000" min="0"></label>
+          <div class="total-box"><span>Szacowany koszt całkowity</span><strong id="totalCost">45 100 zł</strong></div>
+          <p class="fine">Wpisz własną kwotę akcyzy i pozostałych opłat. Kalkulator nie wylicza automatycznie podatków, cła ani VAT. Przy imporcie spoza UE (np. Szwajcaria) mogą wystąpić dodatkowe należności celno-podatkowe.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-checklist">
+        <div class="page-title"><small>INSPEKCJA</small><h1>Lista kontrolna</h1><p>Przejdź przez podstawowe punkty przed zakupem.</p></div>
+        <div class="panel checklist" id="checklist"></div>
+      </section>
+    </main>
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-go="home"><span>⌂</span>Start</button>
+      <button class="nav-item" data-go="analysis"><span>⌕</span>Analiza</button>
+      <button class="nav-item" data-go="compare"><span>⇄</span>Porównaj</button>
+      <button class="nav-item" data-go="vin"><span>▦</span>VIN</button>
+      <button class="nav-item" data-go="import"><span>↗</span>Import</button>
+    </nav>
+  </div>
+  <div class="modal-backdrop" id="helpModal"><div class="modal"><button class="close" id="closeHelp">×</button><small>INSTALACJA NA IPHONIE</small><h2>Dodaj CarCheck AI do ekranu</h2><ol><li>Otwórz opublikowany adres aplikacji w <b>Safari</b>.</li><li>Naciśnij przycisk <b>Udostępnij</b> (kwadrat ze strzałką).</li><li>Wybierz <b>Dodaj do ekranu początkowego</b>.</li><li>Naciśnij <b>Dodaj</b>.</li></ol><p>Ikona pojawi się obok pozostałych aplikacji.</p><button class="primary full" id="gotIt">Rozumiem</button></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
